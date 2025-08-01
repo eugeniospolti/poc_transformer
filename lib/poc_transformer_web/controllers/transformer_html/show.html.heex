@@ -1,0 +1,79 @@
+<div class="max-w-6xl mx-auto p-6">
+  <div class="mb-6">
+    <a href={~p"/transformer"} class="text-blue-600 hover:text-blue-800 mb-4 inline-block">
+      ← Back to Transformer
+    </a>
+  </div>
+
+  <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+    <h1 class="text-2xl font-bold text-gray-900 mb-4">Transformed File Details</h1>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <div>
+        <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">File Information</h3>
+        <dl class="space-y-2">
+          <div>
+            <dt class="text-sm font-medium text-gray-700">Filename:</dt>
+            <dd class="text-sm text-gray-900"><%= @transformed_file.filename %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-700">Source URL:</dt>
+            <dd class="text-sm text-gray-900">
+              <a href={@transformed_file.source_url} target="_blank" class="text-blue-600 hover:text-blue-800">
+                <%= @transformed_file.source_url %>
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-700">File Size:</dt>
+            <dd class="text-sm text-gray-900"><%= format_number(@transformed_file.file_size) %> bytes</dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-700">Transformed:</dt>
+            <dd class="text-sm text-gray-900"><%= Calendar.strftime(@transformed_file.inserted_at, "%Y-%m-%d %H:%M:%S") %></dd>
+          </div>
+        </dl>
+      </div>
+      
+      <div>
+        <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">JSON Statistics</h3>
+        <dl class="space-y-2">
+          <div>
+            <dt class="text-sm font-medium text-gray-700">JSON Size:</dt>
+            <dd class="text-sm text-gray-900"><%= Jason.encode!(@transformed_file.json_data) |> byte_size() |> format_number() %> bytes</dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-700">Structure Depth:</dt>
+            <dd class="text-sm text-gray-900"><%= get_json_depth(@transformed_file.json_data) %></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow-md p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-semibold text-gray-900">Transformed JSON</h2>
+      <button
+        onclick="copyToClipboard()"
+        class="bg-gray-100 text-gray-700 px-3 py-1 rounded text-sm hover:bg-gray-200 transition-colors"
+      >
+        Copy JSON
+      </button>
+    </div>
+    
+    <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
+      <pre id="json-output" class="text-green-400 text-sm font-mono"><%= Jason.encode!(@transformed_file.json_data, pretty: true) %></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+function copyToClipboard() {
+  const jsonText = document.getElementById('json-output').textContent;
+  navigator.clipboard.writeText(jsonText).then(function() {
+    // You could add a toast notification here
+    console.log('JSON copied to clipboard');
+  });
+}
+</script> 
